@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discovery Call Script Creator | IncomeAIHub</title>
+<meta name="description" content="Generate a custom discovery call script in seconds — opening, agenda, qualifying questions, objection handling and next steps, tailored to your service and client.">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Supabase JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Razorpay Checkout -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+  :root{
+    --bg:#0a0b0d;
+    --bg-soft:#101216;
+    --card:#15181d;
+    --card-hover:#191d23;
+    --border:#242830;
+    --border-soft:#1c1f26;
+    --text:#eef0f3;
+    --text-dim:#9aa1ac;
+    --text-faint:#5f6570;
+    --gold:#d4af37;
+    --gold-soft:#f0d878;
+    --emerald:#10b981;
+    --emerald-soft:#34d399;
+    --violet:#8b5cf6;
+    --violet-soft:#a78bfa;
+    --danger:#ef4444;
+    --radius:14px;
+    --radius-sm:9px;
+    --font-display:'Syne', sans-serif;
+    --font-body:'DM Sans', sans-serif;
+    --font-mono:'DM Mono', monospace;
+    --shadow-card: 0 1px 0 rgba(255,255,255,0.02) inset, 0 20px 40px -20px rgba(0,0,0,0.6);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(212,175,55,0.07), transparent 60%),
+      radial-gradient(1000px 500px at 100% 10%, rgba(139,92,246,0.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{background:rgba(212,175,55,0.25);color:#fff;}
+
+  a{color:inherit;}
+
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:#2a2e36;border-radius:8px;}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- Header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,11,13,0.82);
+    backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 24px;max-width:1120px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;letter-spacing:0.2px;}
+  .brand .mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--gold),#8a6d1c);
+    display:flex;align-items:center;justify-content:center;
+    color:#0a0b0d;font-weight:800;font-size:15px;font-family:var(--font-display);
+  }
+  .brand .name{font-size:16.5px;}
+  .brand .name span{color:var(--gold);}
+  .brand .sub{font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint);display:block;margin-top:-2px;letter-spacing:0.5px;}
+
+  .nav-actions{display:flex;align-items:center;gap:10px;}
+
+  .btn{
+    font-family:var(--font-body);font-weight:600;font-size:13.5px;
+    border-radius:10px;padding:10px 16px;border:1px solid transparent;
+    cursor:pointer;transition:all .18s ease;display:inline-flex;align-items:center;gap:7px;
+    white-space:nowrap;
+  }
+  .btn-ghost{background:transparent;border-color:var(--border);color:var(--text-dim);}
+  .btn-ghost:hover{border-color:#3a3f49;color:var(--text);background:var(--card);}
+  .btn-gold{background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#1a1400;box-shadow:0 8px 20px -8px rgba(212,175,55,0.5);}
+  .btn-gold:hover{transform:translateY(-1px);box-shadow:0 12px 26px -8px rgba(212,175,55,0.6);}
+  .btn-emerald{background:linear-gradient(135deg,var(--emerald-soft),var(--emerald));color:#04140d;box-shadow:0 8px 20px -8px rgba(16,185,129,0.45);}
+  .btn-emerald:hover{transform:translateY(-1px);}
+  .btn-violet{background:linear-gradient(135deg,var(--violet-soft),var(--violet));color:#160a2e;}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none !important;}
+  .btn-block{width:100%;justify-content:center;}
+  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px;}
+
+  .unlock-pill{
+    display:none;align-items:center;gap:6px;
+    font-family:var(--font-mono);font-size:11.5px;color:var(--emerald-soft);
+    background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);
+    padding:7px 12px;border-radius:20px;
+  }
+  .unlock-pill.show{display:inline-flex;}
+  .unlock-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:64px 0 40px;}
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--gold);display:flex;align-items:center;gap:8px;margin-bottom:18px;
+  }
+  .eyebrow::before{content:'';width:22px;height:1px;background:var(--gold);}
+  h1.hero-title{
+    font-family:var(--font-display);font-weight:800;
+    font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-0.5px;
+    max-width:760px;
+  }
+  h1.hero-title .accent{
+    background:linear-gradient(135deg,var(--gold-soft),var(--gold) 60%,#a3812a);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-desc{
+    color:var(--text-dim);font-size:16px;max-width:600px;margin-top:18px;
+  }
+  .hero-stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap;}
+  .stat{}
+  .stat b{font-family:var(--font-display);font-size:22px;display:block;color:var(--text);}
+  .stat span{font-family:var(--font-mono);font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.5px;}
+
+  /* ---------- Ad slot ---------- */
+  .ad-slot{
+    max-width:1120px;margin:0 auto;padding:0 24px;
+  }
+  .ad-slot .ad-box{
+    border:1px dashed var(--border);border-radius:var(--radius-sm);
+    padding:14px;text-align:center;color:var(--text-faint);
+    font-family:var(--font-mono);font-size:11px;letter-spacing:0.5px;
+    margin:22px 0;background:rgba(255,255,255,0.012);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;grid-template-columns:1fr 1fr;gap:22px;
+    max-width:1120px;margin:0 auto;padding:10px 24px 70px;
+    align-items:start;
+  }
+  @media (max-width:920px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--border-soft);
+    border-radius:var(--radius);box-shadow:var(--shadow-card);
+    padding:26px;
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px;flex-wrap:wrap;}
+  .card-head h2{
+    font-family:var(--font-display);font-size:19px;font-weight:700;display:flex;align-items:center;gap:9px;
+  }
+  .card-head h2 .num{
+    font-family:var(--font-mono);font-size:11px;color:var(--gold);
+    border:1px solid rgba(212,175,55,0.35);border-radius:6px;padding:2px 7px;
+  }
+
+  label{
+    display:block;font-family:var(--font-mono);font-size:11px;letter-spacing:0.4px;
+    text-transform:uppercase;color:var(--text-dim);margin-bottom:7px;margin-top:16px;
+  }
+  label:first-of-type{margin-top:0;}
+  label .opt{color:var(--text-faint);text-transform:none;font-weight:400;}
+
+  input[type=text], select, textarea{
+    width:100%;background:var(--bg-soft);border:1px solid var(--border);
+    color:var(--text);border-radius:9px;padding:11px 13px;font-family:var(--font-body);
+    font-size:14px;transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  textarea{resize:vertical;min-height:70px;line-height:1.5;}
+  input[type=text]:focus, select:focus, textarea:focus{
+    outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,0.12);
+  }
+  select{appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa1ac' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;
+  }
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+
+  .form-actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;}
+
+  .hint{font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint);margin-top:6px;}
+
+  /* ---------- Output ---------- */
+  .output-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:60px 20px;color:var(--text-faint);gap:12px;min-height:340px;
+  }
+  .output-empty svg{opacity:0.35;}
+  .output-empty p{font-size:13.5px;max-width:280px;}
+
+  .script-section{
+    border:1px solid var(--border-soft);border-radius:11px;padding:16px 18px;margin-bottom:14px;
+    background:var(--bg-soft);position:relative;
+  }
+  .script-section h3{
+    font-family:var(--font-display);font-size:14.5px;font-weight:700;
+    display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--gold-soft);
+  }
+  .script-section h3 .tag{
+    font-family:var(--font-mono);font-size:9.5px;background:rgba(212,175,55,0.12);
+    color:var(--gold);padding:2px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:0.4px;
+  }
+  .script-section p, .script-section li{font-size:13.8px;color:#d6d9de;}
+  .script-section ul{padding-left:18px;margin-top:4px;}
+  .script-section li{margin-bottom:6px;}
+  .script-section .copy-line{
+    position:absolute;top:14px;right:14px;background:transparent;border:1px solid var(--border);
+    color:var(--text-faint);border-radius:6px;padding:4px 8px;font-size:10.5px;cursor:pointer;
+    font-family:var(--font-mono);
+  }
+  .script-section .copy-line:hover{color:var(--gold);border-color:var(--gold);}
+
+  .output-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px;}
+
+  .locked-overlay{
+    position:relative;
+  }
+  .locked-overlay::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(21,24,29,0) 0%, rgba(21,24,29,0.92) 78%, rgba(21,24,29,1) 100%);
+    pointer-events:none;
+  }
+  .lock-cta{
+    position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;
+    gap:10px;padding:22px 20px 10px;z-index:2;text-align:center;
+  }
+  .lock-cta .lock-icon{
+    width:38px;height:38px;border-radius:10px;background:rgba(212,175,55,0.12);
+    display:flex;align-items:center;justify-content:center;color:var(--gold);
+  }
+  .lock-cta p{font-size:13px;color:var(--text-dim);max-width:260px;}
+
+  /* ---------- Info strip ---------- */
+  .info-strip{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1120px;margin:0 auto;padding:0 24px 60px;
+  }
+  @media (max-width:760px){.info-strip{grid-template-columns:1fr;}}
+  .info-card{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);padding:20px;
+  }
+  .info-card .ic-icon{
+    width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  }
+  .info-card h4{font-family:var(--font-display);font-size:15px;margin-bottom:6px;}
+  .info-card p{font-size:13px;color:var(--text-dim);}
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--border-soft);padding:34px 24px;margin-top:20px;
+  }
+  .footer-inner{
+    max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:14px;
+  }
+  .footer-inner p{font-size:12.5px;color:var(--text-faint);}
+  .footer-links{display:flex;gap:16px;font-size:12.5px;color:var(--text-faint);}
+  .footer-links a{text-decoration:none;}
+  .footer-links a:hover{color:var(--gold);}
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(6,7,9,0.72);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:200;padding:20px;
+  }
+  .modal-backdrop.show{display:flex;}
+  .modal{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    max-width:460px;width:100%;padding:28px;max-height:88vh;overflow-y:auto;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.7);
+  }
+  .modal.modal-wide{max-width:600px;}
+  .modal-close{
+    float:right;background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:20px;
+    line-height:1;margin-top:-4px;
+  }
+  .modal-close:hover{color:var(--text);}
+  .modal h3{font-family:var(--font-display);font-size:21px;margin-bottom:6px;}
+  .modal .modal-sub{color:var(--text-dim);font-size:13.5px;margin-bottom:20px;}
+
+  .price-box{
+    background:linear-gradient(135deg,rgba(212,175,55,0.1),rgba(212,175,55,0.02));
+    border:1px solid rgba(212,175,55,0.3);border-radius:12px;padding:18px;margin-bottom:18px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .price-box .price{font-family:var(--font-display);font-size:30px;color:var(--gold-soft);}
+  .price-box .price small{font-size:13px;color:var(--text-faint);font-family:var(--font-mono);}
+  .price-box .was{font-family:var(--font-mono);font-size:12px;color:var(--text-faint);text-decoration:line-through;}
+
+  .feature-list{list-style:none;margin-bottom:22px;}
+  .feature-list li{
+    display:flex;align-items:flex-start;gap:9px;font-size:13.5px;color:var(--text-dim);margin-bottom:10px;
+  }
+  .feature-list li svg{flex-shrink:0;margin-top:2px;color:var(--emerald);}
+
+  .guide-body h4{font-family:var(--font-display);font-size:15.5px;margin:18px 0 8px;color:var(--gold-soft);}
+  .guide-body h4:first-child{margin-top:0;}
+  .guide-body p, .guide-body li{font-size:13.8px;color:#d6d9de;margin-bottom:6px;}
+  .guide-body ul{padding-left:18px;}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#1c2027;border:1px solid var(--border);color:var(--text);
+    padding:12px 20px;border-radius:10px;font-size:13px;z-index:300;opacity:0;
+    transition:all .25s ease;box-shadow:0 20px 40px -10px rgba(0,0,0,0.5);
+    display:flex;align-items:center;gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast svg{color:var(--emerald);}
+
+  .spinner{
+    width:15px;height:15px;border-radius:50%;border:2px solid rgba(0,0,0,0.25);
+    border-top-color:currentColor;animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .fade-in{animation:fadeIn .4s ease both;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  @media (max-width:640px){
+    .nav .btn-ghost span.long{display:none;}
+    .hero{padding:44px 0 28px;}
+    .card{padding:20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site">
+  <div class="nav">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div>
+        <div class="name">M.Dev <span>| IncomeAIHub</span></div>
+        <span class="sub">DISCOVERY CALL SCRIPT CREATOR</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span class="unlock-pill" id="unlockPill"><span class="dot"></span> Unlocked · Lifetime</span>
+      <button class="btn btn-ghost" id="hindiGuideBtn"><span class="long">हिंदी गाइड</span><span>🇮🇳</span></button>
+      <button class="btn btn-gold" id="unlockNavBtn">🔓 Unlock ₹149</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">AI Sales Tool for Freelancers &amp; Agencies</div>
+    <h1 class="hero-title">Turn your next call into a <span class="accent">signed client</span>, not an awkward silence.</h1>
+    <p class="hero-desc">Fill in who you're calling and what you sell — get a complete, ready-to-read discovery call script: opening, agenda, qualifying questions, objection handling and a clean close. Built for freelancers, agencies and CA firms selling in India.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>4</b><span>Script Sections</span></div>
+      <div class="stat"><b>~30 Sec</b><span>Generation Time</span></div>
+      <div class="stat"><b>₹149</b><span>Lifetime Unlock</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="ad-slot">
+  <div class="ad-box" id="adSlotTop">Ad Space — 728x90 (AdSense) — replace with your ad unit</div>
+</div>
+
+<!-- ================= MAIN LAYOUT ================= -->
+<main class="layout">
+
+  <!-- ---- Form Card ---- -->
+  <section class="card fade-in">
+    <div class="card-head">
+      <h2><span class="num">01</span> Call Details</h2>
+    </div>
+
+    <form id="scriptForm">
+      <label for="serviceType">What do you sell? <span class="opt">(your service/niche)</span></label>
+      <input type="text" id="serviceType" placeholder="e.g. GST filing &amp; compliance for small businesses" required>
+
+      <label for="clientIndustry">Who are you calling? <span class="opt">(client industry/type)</span></label>
+      <input type="text" id="clientIndustry" placeholder="e.g. D2C e-commerce brand owner" required>
+
+      <div class="row2">
+        <div>
+          <label for="companySize">Client size</label>
+          <select id="companySize">
+            <option value="Solo founder / freelancer">Solo founder / freelancer</option>
+            <option value="Small business (2-10 people)" selected>Small business (2-10 people)</option>
+            <option value="Growing SME (10-50 people)">Growing SME (10-50 people)</option>
+            <option value="Established company (50+ people)">Established company (50+ people)</option>
+          </select>
+        </div>
+        <div>
+          <label for="callDuration">Call length</label>
+          <select id="callDuration">
+            <option value="15-minute">15 minutes</option>
+            <option value="30-minute" selected>30 minutes</option>
+            <option value="45-minute">45 minutes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="callGoal">Goal of this call</label>
+          <select id="callGoal">
+            <option value="qualify the lead and book a proposal call" selected>Qualify lead → book proposal call</option>
+            <option value="understand their pain points deeply">Understand pain points</option>
+            <option value="pitch and close on this call">Pitch &amp; close directly</option>
+            <option value="build trust for a long-term retainer">Build trust for retainer</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">Tone of voice</label>
+          <select id="tone">
+            <option value="warm and consultative" selected>Warm &amp; consultative</option>
+            <option value="professional and formal">Professional &amp; formal</option>
+            <option value="friendly and casual">Friendly &amp; casual</option>
+            <option value="direct and confident">Direct &amp; confident</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="painPoints">Pain points you solve <span class="opt">(comma separated)</span></label>
+      <textarea id="painPoints" placeholder="e.g. missed GST deadlines, messy books, no time for compliance"></textarea>
+
+      <label for="valueProps">Your unique value / proof <span class="opt">(optional)</span></label>
+      <textarea id="valueProps" placeholder="e.g. 5 years experience, 80+ CA firms served, fixed monthly pricing"></textarea>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-gold btn-block" id="generateBtn">
+          ✨ Generate Discovery Call Script
+        </button>
+      </div>
+      <p class="hint">Demo mode available without login. Full script + export unlocks with a one-time ₹149 payment.</p>
+    </form>
+  </section>
+
+  <!-- ---- Output Card ---- -->
+  <section class="card fade-in" id="outputCard">
+    <div class="card-head">
+      <h2><span class="num">02</span> Your Script</h2>
+    </div>
+
+    <div id="outputToolbar" class="output-toolbar" style="display:none;">
+      <button class="btn btn-ghost btn-sm" id="copyAllBtn">📋 Copy All</button>
+      <button class="btn btn-ghost btn-sm" id="downloadBtn">⬇ Download .txt</button>
+      <button class="btn btn-ghost btn-sm" id="regenerateBtn">🔁 Regenerate</button>
+    </div>
+
+    <div id="outputEmpty" class="output-empty">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10h8M8 14h5M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z"/></svg>
+      <p>Fill in the form and click Generate — your discovery call script will appear here, ready to copy or download.</p>
+    </div>
+
+    <div id="outputContent" style="display:none;"></div>
+  </section>
+
+</main>
+
+<div class="ad-slot">
+  <div class="ad-box" id="adSlotBottom">Ad Space — 728x90 (AdSense) — replace with your ad unit</div>
+</div>
+
+<!-- ================= INFO STRIP ================= -->
+<section class="info-strip">
+  <div class="info-card">
+    <div class="ic-icon" style="background:rgba(212,175,55,0.12);color:var(--gold);">📞</div>
+    <h4>Built for real calls</h4>
+    <p>Not a rigid script — a flexible framework with natural language you can actually say out loud.</p>
+  </div>
+  <div class="info-card">
+    <div class="ic-icon" style="background:rgba(16,185,129,0.12);color:var(--emerald);">🎯</div>
+    <h4>Tailored every time</h4>
+    <p>Questions and objection handling change based on your service, client type, and call goal.</p>
+  </div>
+  <div class="info-card">
+    <div class="ic-icon" style="background:rgba(139,92,246,0.12);color:var(--violet);">🔓</div>
+    <h4>Pay once, use forever</h4>
+    <p>₹149 one-time unlock. No subscription. Unlimited scripts on this device, forever.</p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="footer-inner">
+    <p>© 2026 M.Dev — IncomeAIHub. Made in Raipur, Chhattisgarh 🇮🇳</p>
+    <div class="footer-links">
+      <a href="#" id="footerHindiGuide">Hindi Guide</a>
+      <a href="#" id="footerUnlock">Unlock Lifetime</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= UNLOCK MODAL ================= -->
+<div class="modal-backdrop" id="unlockModal">
+  <div class="modal">
+    <button class="modal-close" data-close="unlockModal">✕</button>
+    <h3>Unlock Lifetime Access</h3>
+    <p class="modal-sub">One payment. No subscription. Use this tool unlimited times, forever, on this device.</p>
+
+    <div class="price-box">
+      <div>
+        <div class="price">₹149 <small>/ lifetime</small></div>
+        <div class="was">₹499 regular price</div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--emerald-soft);background:rgba(16,185,129,0.1);padding:5px 10px;border-radius:20px;">70% OFF</div>
+    </div>
+
+    <ul class="feature-list">
+      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Unlimited script generations, forever</li>
+      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Full objection-handling &amp; closing sections unlocked</li>
+      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Copy &amp; download as .txt anytime</li>
+      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> All future IncomeAIHub tool updates included</li>
+    </ul>
+
+    <button class="btn btn-emerald btn-block" id="payBtn">🔒 Pay ₹149 &amp; Unlock Now</button>
+    <p class="hint" style="text-align:center;margin-top:12px;">Secured by Razorpay · UPI, Cards, NetBanking supported</p>
+  </div>
+</div>
+
+<!-- ================= HINDI GUIDE MODAL ================= -->
+<div class="modal-backdrop" id="guideModal">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="guideModal">✕</button>
+    <h3>उपयोग गाइड (Hindi)</h3>
+    <p class="modal-sub">Discovery Call Script Creator को इस्तेमाल करने का तरीका</p>
+
+    <div class="guide-body">
+      <h4>1. यह टूल क्या करता है?</h4>
+      <p>यह टूल आपकी सर्विस और क्लाइंट की जानकारी के आधार पर एक पूरा डिस्कवरी कॉल स्क्रिप्ट बना देता है — ओपनिंग, एजेंडा, सवाल, आपत्ति संभालना (objection handling) और क्लोजिंग सब कुछ।</p>
+
+      <h4>2. फॉर्म कैसे भरें</h4>
+      <ul>
+        <li><b>"What do you sell?"</b> में अपनी सर्विस लिखें — जैसे "GST filing for small business"</li>
+        <li><b>"Who are you calling?"</b> में अपने क्लाइंट का प्रकार लिखें — जैसे "D2C brand owner"</li>
+        <li>क्लाइंट का साइज़, कॉल की लंबाई, कॉल का मकसद और टोन चुनें</li>
+        <li>Pain points और अपनी value proposition (optional) डालें — जितना डिटेल देंगे, स्क्रिप्ट उतनी बेहतर बनेगी</li>
+      </ul>
+
+      <h4>3. स्क्रिप्ट जनरेट करना</h4>
+      <p>"Generate Discovery Call Script" बटन दबाएं। कुछ ही सेकंड में आपकी स्क्रिप्ट तैयार हो जाएगी। शुरुआती हिस्सा फ्री में दिखेगा, पूरी स्क्रिप्ट देखने के लिए ₹149 का लाइफटाइम अनलॉक करना होगा।</p>
+
+      <h4>4. अनलॉक कैसे करें</h4>
+      <p>"Unlock ₹149" बटन दबाएं, Razorpay से पेमेंट करें (UPI/Card/NetBanking) — पेमेंट होते ही यह डिवाइस हमेशा के लिए अनलॉक हो जाएगी, दोबारा पेमेंट नहीं करना पड़ेगा।</p>
+
+      <h4>5. स्क्रिप्ट का इस्तेमाल कैसे करें</h4>
+      <ul>
+        <li>"Copy All" से पूरी स्क्रिप्ट कॉपी करें</li>
+        <li>"Download .txt" से फाइल में सेव करें</li>
+        <li>कॉल से पहले एक बार पढ़ लें — यह शब्द-दर-शब्द पढ़ने के लिए नहीं, बल्कि एक framework है जिसे अपनी भाषा में बोलें</li>
+      </ul>
+
+      <h4>6. टिप्स</h4>
+      <ul>
+        <li>हर क्लाइंट के लिए अलग-अलग डिटेल डालकर नई स्क्रिप्ट बनाएं</li>
+        <li>Pain points जितने सटीक होंगे, सवाल उतने ही असरदार बनेंगे</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOAST ================= -->
+<div class="toast" id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Done</span>
+</div>
+
+<script>
+/* ============================================================
+   IncomeAIHub — Discovery Call Script Creator
+   Pattern: Supabase Edge Functions + Razorpay ₹149 lifetime unlock
+   ============================================================ */
+
+/* ---------- CONFIG (replace with your project values) ---------- */
+const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const RAZORPAY_KEY_ID = "rzp_live_YOUR_KEY_ID";
+const TOOL_ID = "discovery-call-script-creator";
+const UNLOCK_PRICE_PAISE = 14900; // ₹149
+
+let sb = null;
+try {
+  if (window.supabase && SUPABASE_URL.indexOf("YOUR_PROJECT_REF") === -1) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) {
+  console.warn("Supabase client not initialised, running in demo mode.", e);
+}
+
+/* ---------- Device ID (for unlock persistence without login) ---------- */
+function getDeviceId() {
+  let id = localStorage.getItem("iah_device_id");
+  if (!id) {
+    id = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem("iah_device_id", id);
+  }
+  return id;
+}
+
+function isUnlocked() {
+  return localStorage.getItem("iah_unlock_" + TOOL_ID) === "true";
+}
+function setUnlocked() {
+  localStorage.setItem("iah_unlock_" + TOOL_ID, "true");
+  refreshUnlockUI();
+}
+
+function refreshUnlockUI() {
+  const pill = document.getElementById("unlockPill");
+  const navBtn = document.getElementById("unlockNavBtn");
+  if (isUnlocked()) {
+    pill.classList.add("show");
+    navBtn.style.display = "none";
+  } else {
+    pill.classList.remove("show");
+    navBtn.style.display = "inline-flex";
+  }
+}
+
+/* ---------- Check unlock status against backend on load ---------- */
+async function checkUnlockStatus() {
+  if (!sb) return; // demo mode — rely on localStorage only
+  try {
+    const deviceId = getDeviceId();
+    const { data, error } = await sb.functions.invoke("check-unlock", {
+      body: { deviceId, toolId: TOOL_ID }
+    });
+    if (!error && data && data.unlocked) {
+      setUnlocked();
+    }
+  } catch (e) {
+    console.warn("check-unlock failed, falling back to local state.", e);
+  }
+}
+
+/* ---------- Toast ---------- */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ---------- Modals ---------- */
+function openModal(id) { document.getElementById(id).classList.add("show"); }
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+document.querySelectorAll("[data-close]").forEach(btn => {
+  btn.addEventListener("click", () => closeModal(btn.dataset.close));
+});
+document.querySelectorAll(".modal-backdrop").forEach(bd => {
+  bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("show"); });
+});
+
+document.getElementById("unlockNavBtn").addEventListener("click", () => openModal("unlockModal"));
+document.getElementById("footerUnlock").addEventListener("click", (e) => { e.preventDefault(); openModal("unlockModal"); });
+document.getElementById("hindiGuideBtn").addEventListener("click", () => openModal("guideModal"));
+document.getElementById("footerHindiGuide").addEventListener("click", (e) => { e.preventDefault(); openModal("guideModal"); });
+
+/* ---------- Razorpay Payment Flow ---------- */
+document.getElementById("payBtn").addEventListener("click", async () => {
+  const payBtn = document.getElementById("payBtn");
+  payBtn.disabled = true;
+  payBtn.innerHTML = '<span class="spinner"></span> Creating order...';
+
+  try {
+    let order = null;
+
+    if (sb) {
+      const { data, error } = await sb.functions.invoke("create-order", {
+        body: { amount: UNLOCK_PRICE_PAISE, toolId: TOOL_ID, deviceId: getDeviceId() }
+      });
+      if (error) throw error;
+      order = data;
+    }
+
+    if (!order) {
+      // Demo fallback — no backend configured
+      showToast("Demo mode: connect Supabase to enable real payments.");
+      payBtn.disabled = false;
+      payBtn.innerHTML = "🔒 Pay ₹149 &amp; Unlock Now";
+      setTimeout(() => {
+        setUnlocked();
+        closeModal("unlockModal");
+        showToast("Demo unlock activated ✓");
+      }, 900);
+      return;
+    }
+
+    const options = {
+      key: RAZORPAY_KEY_ID,
+      amount: UNLOCK_PRICE_PAISE,
+      currency: "INR",
+      name: "IncomeAIHub",
+      description: "Discovery Call Script Creator — Lifetime Unlock",
+      order_id: order.id,
+      handler: async function (response) {
+        try {
+          const { data, error } = await sb.functions.invoke("verify-payment", {
+            body: {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              toolId: TOOL_ID,
+              deviceId: getDeviceId()
+            }
+          });
+          if (error || !data || !data.verified) throw error || new Error("Verification failed");
+          setUnlocked();
+          closeModal("unlockModal");
+          showToast("Payment successful — unlocked for life ✓");
+        } catch (e) {
+          console.error(e);
+          showToast("Payment verification failed. Contact support.");
+        }
+      },
+      theme: { color: "#d4af37" },
+      modal: {
+        ondismiss: function () {
+          payBtn.disabled = false;
+          payBtn.innerHTML = "🔒 Pay ₹149 &amp; Unlock Now";
+        }
+      }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+    payBtn.disabled = false;
+    payBtn.innerHTML = "🔒 Pay ₹149 &amp; Unlock Now";
+
+  } catch (e) {
+    console.error(e);
+    showToast("Could not start payment. Please try again.");
+    payBtn.disabled = false;
+    payBtn.innerHTML = "🔒 Pay ₹149 &amp; Unlock Now";
+  }
+});
+
+/* ============================================================
+   SCRIPT GENERATION
+   ============================================================ */
+
+let lastFormData = null;
+
+document.getElementById("scriptForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const formData = {
+    serviceType: document.getElementById("serviceType").value.trim(),
+    clientIndustry: document.getElementById("clientIndustry").value.trim(),
+    companySize: document.getElementById("companySize").value,
+    callDuration: document.getElementById("callDuration").value,
+    callGoal: document.getElementById("callGoal").value,
+    tone: document.getElementById("tone").value,
+    painPoints: document.getElementById("painPoints").value.trim(),
+    valueProps: document.getElementById("valueProps").value.trim()
+  };
+
+  if (!formData.serviceType || !formData.clientIndustry) {
+    showToast("Please fill in what you sell and who you're calling.");
+    return;
+  }
+
+  lastFormData = formData;
+  await generateScript(formData);
+});
+
+document.getElementById("regenerateBtn").addEventListener("click", async () => {
+  if (lastFormData) await generateScript(lastFormData);
+});
+
+async function generateScript(formData) {
+  const btn = document.getElementById("generateBtn");
+  const originalHTML = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating your script...';
+
+  document.getElementById("outputEmpty").style.display = "none";
+  document.getElementById("outputContent").style.display = "block";
+  document.getElementById("outputToolbar").style.display = "flex";
+
+  try {
+    let script = null;
+
+    if (sb) {
+      try {
+        const { data, error } = await sb.functions.invoke("ai-proxy", {
+          body: {
+            tool: TOOL_ID,
+            deviceId: getDeviceId(),
+            payload: formData
+          }
+        });
+        if (!error && data && data.script) {
+          script = data.script;
+        }
+      } catch (err) {
+        console.warn("AI proxy failed, using local template engine.", err);
+      }
+    }
+
+    if (!script) {
+      // Local rule-based fallback so the tool always works (demo mode / offline)
+      await new Promise(r => setTimeout(r, 700));
+      script = buildLocalScript(formData);
+    }
+
+    renderScript(script);
+  } catch (err) {
+    console.error(err);
+    showToast("Something went wrong. Please try again.");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalHTML;
+  }
+}
+
+/* ---------- Local template-based generator (demo / offline fallback) ---------- */
+function buildLocalScript(f) {
+  const pains = f.painPoints
+    ? f.painPoints.split(",").map(s => s.trim()).filter(Boolean)
+    : ["staying on top of this without wasting time", "not knowing what's actually costing them money", "lack of a reliable system they can trust"];
+
+  const value = f.valueProps || "a proven, straightforward process built specifically for businesses like theirs";
+
+  const toneOpeners = {
+    "warm and consultative": `Hi [Client Name], thanks so much for making time today. I know you're busy, so I'll keep this focused — I just want to understand where things stand with ${f.serviceType.toLowerCase()} and see if there's a good fit for us to work together.`,
+    "professional and formal": `Good [morning/afternoon] [Client Name], thank you for scheduling this call. Today I'd like to understand your current situation regarding ${f.serviceType.toLowerCase()} and share how we may be able to help.`,
+    "friendly and casual": `Hey [Client Name]! Thanks for hopping on — really appreciate it. So before I say anything about what I do, I'd love to hear a bit about how things are going on your end with ${f.serviceType.toLowerCase()}.`,
+    "direct and confident": `Hi [Client Name], thanks for the time. I'll get straight to it — I want to understand your current setup around ${f.serviceType.toLowerCase()}, and by the end of this call we'll both know if it makes sense to move forward.`
+  };
+
+  const opener = toneOpeners[f.tone] || toneOpeners["warm and consultative"];
+
+  const questions = [
+    `Walk me through how you're currently handling ${f.serviceType.toLowerCase()} — what does that process look like today?`,
+    `What's the biggest frustration you're running into with that right now?`,
+    `Have you tried solving this before? What worked, and what didn't?`,
+    `If this were completely sorted for you, what would that free you up to focus on instead?`,
+    `What would make this a "yes, let's do this" decision for you today?`,
+    `Who else, if anyone, needs to be involved in this decision?`,
+    `What's your ideal timeline to get this sorted?`
+  ];
+
+  const objections = [
+    {
+      obj: "\"It's too expensive / I need to think about it.\"",
+      resp: `Totally understand — it's a real decision. Can I ask, is it the price itself, or more that you're not 100% sure it'll solve ${pains[0]}? (Pause, listen.) Here's the thing — most clients find that the cost of *not* solving this is higher than the investment itself, especially with ${value}.`
+    },
+    {
+      obj: "\"I want to try doing it myself first / in-house.\"",
+      resp: `Makes sense, and a lot of people start there. What I'd ask is — how much is your own time worth per hour? Because once you factor that in, most people find it's actually more efficient to hand this to someone who does it every day.`
+    },
+    {
+      obj: "\"Send me some information and I'll get back to you.\"",
+      resp: `Happy to send details — and to make sure it's genuinely useful rather than generic, can I ask what specifically you'd want that follow-up to cover? That way I'm not wasting your time with things that don't matter to you.`
+    }
+  ];
+
+  const closeByGoal = {
+    "qualify the lead and book a proposal call": `Based on everything you've shared, I think there's a strong fit here. The next step would be a quick ${f.callDuration === "15-minute" ? "20" : "30"}-minute proposal call where I walk you through exactly how we'd approach ${pains[0]}, along with pricing. Does [specific day/time] work for you?`,
+    "understand their pain points deeply": `This has been really helpful — I now have a clear picture of where things stand. Let me put together some thoughts based on what you've shared and follow up by [day] with a short summary and a recommended next step. Sound good?`,
+    "pitch and close on this call": `Given what you've told me, here's what I'd recommend: [describe package]. This directly solves ${pains[0]} and ${pains[1] || "the other issues you mentioned"}. If this sounds right, we can get you started today — should I send over the agreement now?`,
+    "build trust for a long-term retainer": `I really appreciate you being open about all this. My goal isn't a one-off fix — it's to be the person you can rely on for ${f.serviceType.toLowerCase()} going forward. Let's start with [smaller first step], and if that goes well, we can talk about an ongoing arrangement.`
+  };
+
+  const closing = closeByGoal[f.callGoal] || closeByGoal["qualify the lead and book a proposal call"];
+
+  return {
+    opening: opener,
+    agenda: `Quick agenda for our ${f.callDuration} today: first, I'll ask a few questions to understand your current situation with ${f.serviceType.toLowerCase()}. Then, if it makes sense, I'll share how we typically help ${f.clientIndustry.toLowerCase()} businesses like yours. And we'll wrap up with clear next steps — sound fair?`,
+    questions: questions,
+    pains: pains,
+    objections: objections,
+    closing: closing
+  };
+}
+
+/* ---------- Render ---------- */
+function renderScript(script) {
+  const unlocked = isUnlocked();
+  const container = document.getElementById("outputContent");
+  container.innerHTML = "";
+
+  const sections = [
+    { key: "opening", tag: "Step 1", title: "🎬 Opening & Rapport", body: `<p>${escapeHTML(script.opening)}</p>` },
+    { key: "agenda", tag: "Step 2", title: "🗺️ Set the Agenda", body: `<p>${escapeHTML(script.agenda)}</p>` },
+    { key: "questions", tag: "Step 3", title: "❓ Discovery Questions", body: `<ul>${script.questions.map(q => `<li>${escapeHTML(q)}</li>`).join("")}</ul>` },
+    { key: "objections", tag: "Step 4", title: "🛡️ Objection Handling", body: script.objections.map(o => `<p><b>${escapeHTML(o.obj)}</b><br>${escapeHTML(o.resp)}</p>`).join("<br>"), lockable: true },
+    { key: "closing", tag: "Step 5", title: "✅ Close & Next Steps", body: `<p>${escapeHTML(script.closing)}</p>`, lockable: true }
+  ];
+
+  sections.forEach((s, idx) => {
+    const isLockedSection = s.lockable && !unlocked;
+    const div = document.createElement("div");
+    div.className = "script-section fade-in" + (isLockedSection ? " locked-overlay" : "");
+    div.style.animationDelay = (idx * 0.05) + "s";
+    div.innerHTML = `
+      <h3><span class="tag">${s.tag}</span> ${s.title}</h3>
+      ${!isLockedSection ? `<button class="copy-line" data-copy="${s.key}">Copy</button>` : ""}
+      ${s.body}
+    `;
+    container.appendChild(div);
+
+    if (isLockedSection) {
+      const lockCta = document.createElement("div");
+      lockCta.className = "lock-cta";
+      lockCta.innerHTML = `
+        <div class="lock-icon">🔒</div>
+        <p><b>Unlock ₹149</b> to see objection handling & closing lines, plus copy/download.</p>
+        <button class="btn btn-gold btn-sm" onclick="document.getElementById('unlockModal').classList.add('show')">Unlock Full Script</button>
+      `;
+      div.appendChild(lockCta);
+    }
+  });
+
+  window._lastScript = script;
+
+  container.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.copy;
+      const text = scriptSectionToText(script, key);
+      navigator.clipboard.writeText(text).then(() => showToast("Section copied ✓"));
+    });
+  });
+}
+
+function scriptSectionToText(script, key) {
+  switch (key) {
+    case "opening": return script.opening;
+    case "agenda": return script.agenda;
+    case "questions": return script.questions.map((q, i) => `${i + 1}. ${q}`).join("\n");
+    case "objections": return script.objections.map(o => `${o.obj}\n${o.resp}`).join("\n\n");
+    case "closing": return script.closing;
+    default: return "";
+  }
+}
+
+function fullScriptToText(script) {
+  const unlocked = isUnlocked();
+  let out = `DISCOVERY CALL SCRIPT — Generated by IncomeAIHub\n`;
+  out += `================================================\n\n`;
+  out += `STEP 1 — OPENING & RAPPORT\n${script.opening}\n\n`;
+  out += `STEP 2 — SET THE AGENDA\n${script.agenda}\n\n`;
+  out += `STEP 3 — DISCOVERY QUESTIONS\n${script.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}\n\n`;
+  if (unlocked) {
+    out += `STEP 4 — OBJECTION HANDLING\n${script.objections.map(o => `${o.obj}\n${o.resp}`).join("\n\n")}\n\n`;
+    out += `STEP 5 — CLOSE & NEXT STEPS\n${script.closing}\n\n`;
+  } else {
+    out += `STEP 4 & 5 — Locked. Unlock lifetime access for ₹149 at IncomeAIHub to view objection handling and closing.\n`;
+  }
+  out += `\n— Generated with Discovery Call Script Creator | IncomeAIHub (M.Dev)`;
+  return out;
+}
+
+document.getElementById("copyAllBtn").addEventListener("click", () => {
+  if (!window._lastScript) return;
+  navigator.clipboard.writeText(fullScriptToText(window._lastScript)).then(() => showToast("Full script copied ✓"));
+});
+
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  if (!window._lastScript) return;
+  const text = fullScriptToText(window._lastScript);
+  const blob = new Blob([text], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "discovery-call-script.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Downloaded ✓");
+});
+
+function escapeHTML(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ---------- Init ---------- */
+refreshUnlockUI();
+checkUnlockStatus();
+</script>
+</body>
+</html>
